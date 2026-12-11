@@ -1,18 +1,126 @@
-# Tinfoil Container Configuration
-# For updates: edit this file, commit, run the workflow (e.g., v0.0.2)
+# Melo Werkplek proof: checks that a Tinfoil Container can reach the outside world.
+# No secrets, no user data. Edit this file, commit, then release a new version.
 cvm-version: 0.14.7
 cpus: 2
 memory: 8192
 
+networks:
+  uitgang:
+    egress: open
+
 containers:
-  - name: "hello-world"
-    image: "ghcr.io/tinfoilsh/tinfoil-containers-hello-world@sha256:c943b1cab16409e2e686ad71deab30364c27421852cdd6b3080df1c7a38331ed"
+  - name: "werkplek-proef"
+    image: "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
+    restart: "unless-stopped"
+    networks: [uitgang]
+    tmpfs:
+      /tmp: "size=64m"
     env:
-      - MESSAGE: "Hello from Tinfoil"
-    secrets:
-      - GREETING_TOKEN
+      - PORT: "8080"
+      - PYTHONDONTWRITEBYTECODE: "1"
+    command:
+      - python
+      - -c
+      - |
+        import json, os, socket, ssl, time, threading, urllib.request
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+        DOELEN = [
+            ("https", "gmail.googleapis.com"),
+            ("https", "www.googleapis.com"),
+            ("https", "graph.microsoft.com"),
+            ("https", "nl.wikipedia.org"),
+            ("https", "inference.tinfoil.sh"),
+            ("tcp", "imap.gmail.com:993"),
+        ]
+        LOCK = threading.Lock()
+        CACHE = {"t": 0.0, "data": None}
+
+        def https_ok(host):
+            start = time.time()
+            try:
+                req = urllib.request.Request("https://" + host + "/", method="HEAD", headers={"User-Agent": "melo-werkplek-proef"})
+                try:
+                    with urllib.request.urlopen(req, timeout=8) as r:
+                        code = r.status
+                except urllib.error.HTTPError as e:
+                    code = e.code
+                return {"doel": host, "bereikt": True, "status": code, "ms": int((time.time() - start) * 1000)}
+            except Exception as e:
+                return {"doel": host, "bereikt": False, "fout": type(e).__name__}
+
+        def tcp_ok(target):
+            host, port = target.rsplit(":", 1)
+            start = time.time()
+            try:
+                ctx = ssl.create_default_context()
+                with socket.create_connection((host, int(port)), timeout=8) as s:
+                    with ctx.wrap_socket(s, server_hostname=host):
+                        pass
+                return {"doel": target, "bereikt": True, "ms": int((time.time() - start) * 1000)}
+            except Exception as e:
+                return {"doel": target, "bereikt": False, "fout": type(e).__name__}
+
+        def geheugen_mb():
+            try:
+                with open("/proc/meminfo") as f:
+                    for line in f:
+                        if line.startswith("MemTotal:"):
+                            return int(line.split()[1]) // 1024
+            except Exception:
+                return None
+
+        def plek():
+            try:
+                req = urllib.request.Request("https://ipinfo.io/json", headers={"User-Agent": "melo-werkplek-proef"})
+                with urllib.request.urlopen(req, timeout=8) as r:
+                    d = json.load(r)
+                return {k: d.get(k) for k in ("country", "region", "city", "org")}
+            except Exception as e:
+                return {"fout": type(e).__name__}
+
+        def meet():
+            with LOCK:
+                if CACHE["data"] and time.time() - CACHE["t"] < 60:
+                    return CACHE["data"]
+                uit = []
+                for soort, doel in DOELEN:
+                    uit.append(https_ok(doel) if soort == "https" else tcp_ok(doel))
+                CACHE["data"] = {
+                    "naar_buiten": uit,
+                    "plek": plek(),
+                    "cpus": os.cpu_count(),
+                    "geheugen_mb": geheugen_mb(),
+                    "gemeten": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                }
+                CACHE["t"] = time.time()
+                return CACHE["data"]
+
+        class Handler(BaseHTTPRequestHandler):
+            def _send(self, code, body):
+                data = json.dumps(body, ensure_ascii=False, indent=2).encode()
+                self.send_response(code)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def do_GET(self):
+                if self.path == "/gezond":
+                    self._send(200, {"ok": True})
+                elif self.path == "/proef":
+                    self._send(200, meet())
+                else:
+                    self._send(404, {"fout": "onbekend"})
+
+            def log_message(self, *args):
+                pass
+
+        ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT", "8080"))), Handler).serve_forever()
 
 shim:
   upstream-port: 8080
   paths:
-    - /*
+    - /gezond
+    - /proef
+
