@@ -1,6 +1,5 @@
 # Melo Werkplek v0 (proef, alleen voor Lucas): de Melo Kern als kleine server.
-# De code staat in de image (gebouwd uit de privé-repo melo-ios, commit eb91887, 11 dec avond: grafiek_maken, pagina_lezen, offertes, prijsdaling-regel, parallel lezen; eerder: klus telt als 1 vraag (WERKPLEK_SLEUTEL), herinneringen opruimen, telefoon-brug, winkels, mail, foto's,
-# relay-bewijs). Geen gebruikersgegevens bewaard.
+# De code staat in de image (gebouwd uit de privé-repo melo-ios, commit eb91887). Geen gebruikersgegevens bewaard.
 cvm-version: 0.14.7
 cpus: 2
 memory: 8192
@@ -18,7 +17,6 @@ containers:
       /tmp: "size=64m"
     env:
       - PORT: "8080"
-      - MELO_VERSIE: "2cbb210"
     secrets:
       - TINFOIL_API_KEY
       - MELO_PROEF_SLEUTELS
