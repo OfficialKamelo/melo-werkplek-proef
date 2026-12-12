@@ -1,51 +1,36 @@
-name: Tinfoil Release
+# Melo Werkplek v0 (proef, alleen voor Lucas): de Melo Kern als kleine server.
+# De code staat in de image (gebouwd uit de privé-repo melo-ios, commit cfbe977). Geen gebruikersgegevens bewaard.
+cvm-version: 0.14.7
+cpus: 2
+memory: 8192
 
-run-name: Release ${{ inputs.version }}
+networks:
+  uitgang:
+    egress: open
 
-on:
-  workflow_dispatch:
-    inputs:
-      version:
-        description: 'Version to release (e.g. v1.0.0)'
-        required: true
-        type: string
+containers:
+  - name: "werkplek"
+    image: "ghcr.io/officialkamelo/melo-werkplek:cfbe977@sha256:b2d7c82d89d48b7c807cf90c3f7da5a85398fcb48a06e171b1ac9593afe20732"
+    restart: "unless-stopped"
+    networks: [uitgang]
+    tmpfs:
+      /tmp: "size=64m"
+    env:
+      - PORT: "8080"
+      - MELO_KIJK_LICHT: "1"
+    secrets:
+      - TINFOIL_API_KEY
+      - MELO_PROEF_SLEUTELS
+      - WERKPLEK_SLEUTEL
+      - BRAVE_SLEUTEL
 
-concurrency:
-  group: tinfoil-container-release-${{ inputs.version }}
-
-jobs:
-  prepare-release:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write       # push the release tag
-      actions: write        # dispatch tinfoil-release-publish.yml on the new tag
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8  # v6.0.1
-        with:
-          persist-credentials: true  # needed to push the release tag below
-
-      - name: Check if version tag already exists
-        env:
-          VERSION: ${{ inputs.version }}
-        run: |
-          if git ls-remote --tags origin "refs/tags/$VERSION" | grep -q .; then
-            echo "::error::Tag $VERSION already exists"
-            exit 1
-          fi
-
-      - name: Create and push the release tag
-        env:
-          VERSION: ${{ inputs.version }}
-        run: |
-          git tag "$VERSION" "$GITHUB_SHA"
-          git push origin "refs/tags/$VERSION"
-
-      - name: Dispatch the publish workflow on the new tag
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-          VERSION: ${{ inputs.version }}
-        run: |
-          gh workflow run tinfoil-release-publish.yml --ref "$VERSION"
+shim:
+  upstream-port: 8080
+  paths:
+    - /gezond
+    - /klus
+    - /klus/verder
+    - /klus/stand
+    - /kijk
+    - /kijk/uitkomsten
+    - /spraak
