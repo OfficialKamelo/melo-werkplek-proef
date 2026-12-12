@@ -10,7 +10,7 @@ networks:
 
 containers:
   - name: "werkplek"
-    image: "ghcr.io/officialkamelo/melo-werkplek:cfbe977@sha256:b2d7c82d89d48b7c807cf90c3f7da5a85398fcb48a06e171b1ac9593afe20732"
+    image: "ghcr.io/officialkamelo/melo-werkplek:0c41cd5@sha256:9ea16375a29478c8f52acf3e6e17de40964c1378e504421ea2565522a53bac0a"
     restart: "unless-stopped"
     networks: [uitgang]
     tmpfs:
