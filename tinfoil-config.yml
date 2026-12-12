@@ -1,5 +1,5 @@
 # Melo Werkplek v0 (proef, alleen voor Lucas): de Melo Kern als kleine server.
-# De code staat in de image (gebouwd uit de privé-repo melo-ios, commit eb91887). Geen gebruikersgegevens bewaard.
+# De code staat in de image (gebouwd uit de privé-repo melo-ios, commit 0a537b4). Geen gebruikersgegevens bewaard.
 cvm-version: 0.14.7
 cpus: 2
 memory: 8192
@@ -10,17 +10,19 @@ networks:
 
 containers:
   - name: "werkplek"
-    image: "ghcr.io/officialkamelo/melo-werkplek:eb91887@sha256:ab8ffbf4d552859dfca8509d5d5dfd1a04e61316152e7dc6089d6e4808d441db"
+    image: "ghcr.io/officialkamelo/melo-werkplek:0a537b4@sha256:5bbebef7daed2050791ab18aa2243526a371a4cb8e797efef1c10722d1c0e6fd"
     restart: "unless-stopped"
     networks: [uitgang]
     tmpfs:
       /tmp: "size=64m"
     env:
       - PORT: "8080"
+      - MELO_KIJK_LICHT: "1"
     secrets:
       - TINFOIL_API_KEY
       - MELO_PROEF_SLEUTELS
       - WERKPLEK_SLEUTEL
+      - BRAVE_SLEUTEL
 
 shim:
   upstream-port: 8080
@@ -28,3 +30,6 @@ shim:
     - /gezond
     - /klus
     - /klus/verder
+    - /klus/stand
+    - /kijk
+    - /kijk/uitkomsten
