@@ -35,6 +35,7 @@ shim:
     - /gezond
     - /klus
     - /klus/verder
+    - /klus/ophalen
     - /klus/stand
     - /kijk
     - /kijk/uitkomsten
