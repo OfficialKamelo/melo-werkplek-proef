@@ -26,3 +26,11 @@ jobs:
         with:
           config-file: ${{ github.workspace }}/tinfoil-config.yml
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # 15 dec (Lucas: "altijd de nieuwst als latest release plaatsen"): Tinfoil kijkt naar de Latest-release op GitHub.
+      # Zonder deze stap bleef v0.30 Latest en mislukte de update naar v0.31.
+      - name: Mark this release as Latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --latest
