@@ -10,7 +10,7 @@ networks:
 
 containers:
   - name: "werkplek"
-    image: "ghcr.io/officialkamelo/melo-werkplek:7af2a62@sha256:f4691f8dce694886629f3dee3b384bd7054e46a35826c7dfb9da6cddde70582a"
+    image: "ghcr.io/officialkamelo/melo-werkplek:b4f7b82@sha256:e40de42246a93542d195e3ad0c4c8717511ac38445e2a3ac6145eb88549fa277"
     restart: "unless-stopped"
     networks: [uitgang]
     tmpfs:
@@ -18,6 +18,7 @@ containers:
     env:
       - PORT: "8080"
       - MELO_KIJK_LICHT: "1"
+      - MELO_PLAN: "1"
       - MELO_PAS_TYPE: "pass.eu.kamelo.meloai"
       - MELO_TEAM: "F55G9VLCHG"
     secrets:
