@@ -10,7 +10,7 @@ networks:
 
 containers:
   - name: "werkplek"
-    image: "ghcr.io/officialkamelo/melo-werkplek:7d6c7e5@sha256:5e2b1a2051c79f4eb578f5b980f3475e9e34c0c2f9ebfc439489cf7610f3bc63"
+    image: "ghcr.io/officialkamelo/melo-werkplek:02d4df1@sha256:6bb9567cf7f79d5c2d0d20d01e3ff2b046a32129619d06418e9986c1cda2ea64"
     restart: "unless-stopped"
     networks: [uitgang]
     tmpfs:
@@ -26,6 +26,7 @@ containers:
       - MELO_PROEF_SLEUTELS
       - WERKPLEK_SLEUTEL
       - BRAVE_SLEUTEL
+      - MELO_WEBBOT_SLEUTEL
       - MELO_PAS_CERT
       - MELO_PAS_SLEUTEL
       - MELO_PAS_WWDR
