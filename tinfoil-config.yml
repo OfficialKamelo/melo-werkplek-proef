@@ -1,18 +1,20 @@
 # Melo Werkplek v0 (proef, alleen voor Lucas): de Melo Kern als kleine server.
 # De code staat in de image (gebouwd uit de privé-repo melo-ios, commit 21ad79d). Geen gebruikersgegevens bewaard.
 cvm-version: 0.14.7
-cpus: 2
-memory: 8192
+cpus: 4
+memory: 12288
 
 networks:
   uitgang:
     egress: open
+  # Alleen tussen de Werkplek en de browser; geen internet via dit netwerk, geen poort naar buiten.
+  binnen: {}
 
 containers:
   - name: "werkplek"
-    image: "ghcr.io/officialkamelo/melo-werkplek:6eac693@sha256:d678978c0aca37a61959b3526c9539a22b2351552bb3bf97249a3e596148d55c"
+    image: "ghcr.io/officialkamelo/melo-werkplek:44e3aa5@sha256:0d9275cbd8a0edb520bbe7c9f32542a8a590a6fde10e9e6866dc965f4d518206"
     restart: "unless-stopped"
-    networks: [uitgang]
+    networks: [uitgang, binnen]
     tmpfs:
       /tmp: "size=64m"
     env:
@@ -20,6 +22,8 @@ containers:
       - MELO_KIJK_LICHT: "1"
       - MELO_PLAN: "1"
       - MELO_FREE_LICHT: "alle"
+      - MELO_WEBKLUS: "1"
+      - MELO_BROWSER_WS: "http://melo-browser:9222"
       - MELO_PAS_TYPE: "pass.eu.kamelo.meloai"
       - MELO_TEAM: "F55G9VLCHG"
     secrets:
@@ -31,6 +35,16 @@ containers:
       - MELO_PAS_CERT
       - MELO_PAS_SLEUTEL
       - MELO_PAS_WWDR
+
+  # De Melo-browser (Chrome 159.0.8154.112): geen sleutels, geen gegevens, alleen bereikbaar voor de Werkplek via binnen.
+  - name: "melo-browser"
+    image: "ghcr.io/officialkamelo/melo-werkplek:browser-44e3aa5@sha256:c0b3a74709d7637c7c0348699cd1d6dbd9d97977c0ed8ef5ab557b189cbdc6c5"
+    restart: "unless-stopped"
+    networks: [binnen]
+    cpus: 2.0
+    memory: 4g
+    tmpfs:
+      /tmp: "size=512m"
 
 shim:
   upstream-port: 8080
