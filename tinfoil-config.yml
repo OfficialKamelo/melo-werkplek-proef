@@ -9,10 +9,13 @@ networks:
     egress: open
   # Alleen tussen de Werkplek en de browser; geen internet via dit netwerk, geen poort naar buiten.
   binnen: {}
+  # Internet voor de browser zelf (pagina's ophalen); een eigen netwerk, zodat een pagina de Werkplek niet over dit netwerk bereikt.
+  web:
+    egress: open
 
 containers:
   - name: "werkplek"
-    image: "ghcr.io/officialkamelo/melo-werkplek:44e3aa5@sha256:0d9275cbd8a0edb520bbe7c9f32542a8a590a6fde10e9e6866dc965f4d518206"
+    image: "ghcr.io/officialkamelo/melo-werkplek:dd681f9@sha256:9cd46535b9aa7e3b3fd718bda6f6c6b2a4ad3f0ce5c91062a5e9ca017a70c9d1"
     restart: "unless-stopped"
     networks: [uitgang, binnen]
     tmpfs:
@@ -38,9 +41,9 @@ containers:
 
   # De Melo-browser (Chrome 159.0.8154.112): geen sleutels, geen gegevens, alleen bereikbaar voor de Werkplek via binnen.
   - name: "melo-browser"
-    image: "ghcr.io/officialkamelo/melo-werkplek:browser-44e3aa5@sha256:c0b3a74709d7637c7c0348699cd1d6dbd9d97977c0ed8ef5ab557b189cbdc6c5"
+    image: "ghcr.io/officialkamelo/melo-werkplek:browser-dd681f9@sha256:7eab82e73353c1e2edd62379ef675c2c0e0f44f1a598389a43e7ccd2d4782d98"
     restart: "unless-stopped"
-    networks: [binnen]
+    networks: [binnen, web]
     cpus: 2.0
     memory: 4g
     tmpfs:
