@@ -15,7 +15,7 @@ networks:
 
 containers:
   - name: "werkplek"
-    image: "ghcr.io/officialkamelo/melo-werkplek:3e427f5@sha256:84de381a2fa935b264c15e1fef153c8817ce36f6239f7f82524a51c200420b9f"
+    image: "ghcr.io/officialkamelo/melo-werkplek:47e9949@sha256:c6b334a58bb78dc73372324559ef4125ea7db30a984ec1db0c211abcefc9d389"
     restart: "unless-stopped"
     networks: [uitgang, binnen]
     tmpfs:
@@ -38,6 +38,7 @@ containers:
       - MELO_PAS_CERT
       - MELO_PAS_SLEUTEL
       - MELO_PAS_WWDR
+      - OV_BRON
 
   # De Melo-browser (Chrome 159.0.8154.112): geen sleutels, geen gegevens, alleen bereikbaar voor de Werkplek via binnen.
   - name: "melo-browser"
