@@ -15,7 +15,7 @@ networks:
 
 containers:
   - name: "werkplek"
-    image: "ghcr.io/officialkamelo/melo-werkplek:47e9949@sha256:c6b334a58bb78dc73372324559ef4125ea7db30a984ec1db0c211abcefc9d389"
+    image: "ghcr.io/officialkamelo/melo-werkplek:22e0e0e@sha256:4ea1aad0c016fb9f67da7f44f093d0b144db7404fdaeea8e2922b18eaeb20277"
     restart: "unless-stopped"
     networks: [uitgang, binnen]
     tmpfs:
@@ -29,6 +29,8 @@ containers:
       - MELO_BROWSER_WS: "http://melo-browser:9222"
       - MELO_PAS_TYPE: "pass.eu.kamelo.meloai"
       - MELO_TEAM: "F55G9VLCHG"
+      - MELO_PLEKKEN: "0"
+      - MELO_CODE_BESTAND: "1"
     secrets:
       - TINFOIL_API_KEY
       - MELO_PROEF_SLEUTELS
